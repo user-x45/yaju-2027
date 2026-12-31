@@ -2382,6 +2382,8 @@
         cooldownTimer: null,
         cooldownUntil: 0,
         connectionGen: 0,
+        pausedForInactive: false,
+        offlinePaused: false,
       };
 
       function setChatStatus(mode, label) {
@@ -2728,7 +2730,32 @@
         }
       }
 
-      function teardownChatConnections() {
+      function reconcileChatSnapshot(snapshotMessages, fetchLimit = 80) {
+        if (!Array.isArray(snapshotMessages)) return;
+        const snapshotIds = new Set();
+        let minSnapshotId = Infinity;
+        for (const msg of snapshotMessages) {
+          if (!msg || typeof msg !== 'object') continue;
+          const id = Number(msg.id);
+          if (!Number.isSafeInteger(id) || id < 1) continue;
+          snapshotIds.add(id);
+          if (id < minSnapshotId) minSnapshotId = id;
+        }
+        const isPartialWindow = snapshotMessages.length >= fetchLimit;
+        const staleIds = [];
+        for (const msg of chatState.messages) {
+          const id = Number(msg && msg.id);
+          if (!Number.isSafeInteger(id) || id < 1) continue;
+          if (!snapshotIds.has(id) && (!isPartialWindow || id >= minSnapshotId)) {
+            staleIds.push(id);
+          }
+        }
+        if (staleIds.length > 0) {
+          removeChatMessages(staleIds);
+        }
+      }
+
+      function teardownChatConnections({ notifyInactive = false, reason = 'reconnect' } = {}) {
         chatState.connectionGen += 1;
         clearInterval(chatState.pingTimer);
         chatState.pingTimer = null;
@@ -2744,7 +2771,14 @@
           oldWs.onerror = null;
           oldWs.onclose = null;
           try {
-            oldWs.close(1000, 'reconnect');
+            if (notifyInactive && oldWs.readyState === WebSocket.OPEN) {
+              oldWs.send(JSON.stringify({ type: 'inactive' }));
+            }
+          } catch {
+            // ignore
+          }
+          try {
+            oldWs.close(1000, reason);
           } catch {
             // ignore
           }
@@ -2753,8 +2787,55 @@
         chatState.httpConnected = false;
       }
 
+      function pauseChatForInactive(reason = 'inactive') {
+        if (!chatState.workerUrl) return;
+        const alreadyPaused = chatState.pausedForInactive;
+        chatState.pausedForInactive = true;
+        teardownChatConnections({ notifyInactive: true, reason });
+        setChatOnline(null);
+        updateChatControlsEnabled();
+        if (!alreadyPaused) {
+          if (reason === 'offline') {
+            setChatStatus('error', 'オフライン');
+            setChatFeedback('オフラインのため接続を一時停止しています', 'error');
+          } else {
+            setChatStatus('', '一時停止中');
+            setChatFeedback('非表示のため接続を一時停止しました（戻ると自動再開）', '');
+          }
+        }
+      }
+
+      function resumeChatFromInactive() {
+        if (!chatState.workerUrl) return;
+        if (document.hidden) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          chatState.offlinePaused = true;
+          pauseChatForInactive('offline');
+          return;
+        }
+        if (!chatState.pausedForInactive && !chatState.offlinePaused && (chatState.wsConnected || chatState.httpConnected)) {
+          return;
+        }
+        chatState.pausedForInactive = false;
+        chatState.offlinePaused = false;
+        chatState.reconnectAttempt = 0;
+        teardownChatConnections();
+        updateChatControlsEnabled();
+        setChatStatus('', '再接続中…');
+        setChatFeedback('最新状態に同期しています…', '');
+        openChatWebSocket(chatState.connectionGen);
+      }
+
       async function pollChatMessages(gen) {
-        if (gen !== chatState.connectionGen || !chatState.workerUrl || chatState.wsConnected) return;
+        if (
+          gen !== chatState.connectionGen ||
+          !chatState.workerUrl ||
+          chatState.wsConnected ||
+          chatState.pausedForInactive ||
+          document.hidden
+        ) {
+          return;
+        }
         try {
           const url = new URL(`${chatState.workerUrl}/api/messages`);
           if (chatState.latestId > 0) {
@@ -2807,6 +2888,7 @@
       }
 
       function startHttpPolling(gen) {
+        if (chatState.pausedForInactive || document.hidden) return;
         clearInterval(chatState.pollTimer);
         pollChatMessages(gen);
         chatState.pollTimer = setInterval(
@@ -2816,19 +2898,38 @@
       }
 
       function scheduleWsReconnect(gen) {
-        if (gen !== chatState.connectionGen || !chatState.workerUrl) return;
+        if (
+          gen !== chatState.connectionGen ||
+          !chatState.workerUrl ||
+          chatState.pausedForInactive ||
+          document.hidden
+        ) {
+          return;
+        }
         clearTimeout(chatState.reconnectTimer);
         const delayMs = Math.min(30_000, 2000 * Math.pow(1.6, chatState.reconnectAttempt));
         chatState.reconnectAttempt += 1;
         chatState.reconnectTimer = setTimeout(() => {
-          if (gen === chatState.connectionGen && !chatState.wsConnected) {
+          if (
+            gen === chatState.connectionGen &&
+            !chatState.wsConnected &&
+            !chatState.pausedForInactive &&
+            !document.hidden
+          ) {
             openChatWebSocket(gen);
           }
         }, delayMs);
       }
 
       function openChatWebSocket(gen) {
-        if (gen !== chatState.connectionGen || !chatState.workerUrl) return;
+        if (
+          gen !== chatState.connectionGen ||
+          !chatState.workerUrl ||
+          chatState.pausedForInactive ||
+          document.hidden
+        ) {
+          return;
+        }
         if (typeof WebSocket !== 'function') {
           startHttpPolling(gen);
           return;
@@ -2888,6 +2989,7 @@
             if (typeof data.deletedSeq === 'number' && data.deletedSeq > chatState.deletedSeq) {
               chatState.deletedSeq = data.deletedSeq;
             }
+            reconcileChatSnapshot(data.messages, 80);
             appendChatMessages(data.messages, false);
             if (typeof data.latestId === 'number' && data.latestId > chatState.latestId) {
               chatState.latestId = data.latestId;
@@ -2920,6 +3022,7 @@
           updateChatControlsEnabled();
           clearInterval(chatState.pingTimer);
           chatState.pingTimer = null;
+          if (chatState.pausedForInactive || document.hidden) return;
           startHttpPolling(gen);
           scheduleWsReconnect(gen);
         };
@@ -2950,6 +3053,8 @@
         chatState.latestId = 0;
         chatState.deletedSeq = 0;
         chatState.reconnectAttempt = 0;
+        chatState.pausedForInactive = false;
+        chatState.offlinePaused = false;
         updateChatControlsEnabled();
 
         if (!chatState.workerUrl) {
@@ -2957,6 +3062,22 @@
           setChatStatus('', '未設定');
           setChatFeedback('Workers URL を設定するとリアルタイムで交流できます', '');
           renderChatEmptyState('unconfigured');
+          return;
+        }
+
+        if (document.hidden) {
+          chatState.pausedForInactive = true;
+          setChatOnline(null);
+          setChatStatus('', '一時停止中');
+          setChatFeedback('非表示のため接続を一時停止しました（戻ると自動再開）', '');
+          return;
+        }
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          chatState.pausedForInactive = true;
+          chatState.offlinePaused = true;
+          setChatOnline(null);
+          setChatStatus('error', 'オフライン');
+          setChatFeedback('オフラインのため接続を一時停止しています', 'error');
           return;
         }
 
@@ -3081,6 +3202,33 @@
       });
       chatDanmakuSync.addEventListener('change', () => {
         writeStorage(CHAT_STORAGE_KEYS.danmakuSync, chatDanmakuSync.checked ? '1' : '0');
+      });
+
+      // タブ非表示・画面離脱・オフライン時は即座に切断してオンライン人数を反映
+      // ※動画iframe操作での window.blur では切断しない
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          pauseChatForInactive('hidden');
+        } else {
+          resumeChatFromInactive();
+        }
+      });
+      window.addEventListener('pagehide', () => pauseChatForInactive('pagehide'));
+      window.addEventListener('beforeunload', () => pauseChatForInactive('unload'));
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted || !document.hidden) {
+          resumeChatFromInactive();
+        }
+      });
+      window.addEventListener('offline', () => {
+        chatState.offlinePaused = true;
+        pauseChatForInactive('offline');
+      });
+      window.addEventListener('online', () => {
+        chatState.offlinePaused = false;
+        if (!document.hidden) {
+          resumeChatFromInactive();
+        }
       });
 
       // 初期化
