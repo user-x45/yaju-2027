@@ -1013,23 +1013,17 @@
       <section class="voice-panel" aria-label="有名な語録ボイス再生">
         <div class="voice-header">
           <div class="voice-title-group">
-            <span class="voice-title">語録ボイス再生（外部ページ経由）</span>
+            <span class="voice-title">語録ボイス再生</span>
             <span class="volume-warning-badge">▲ 音量に注意</span>
           </div>
           <div class="voice-tools">
-            <label class="volume-control" for="voice-volume">
-              <span>音量</span>
-              <input id="voice-volume" type="range" min="0" max="100" value="65" aria-label="語録ボイスの音量" />
-              <span id="voice-volume-label">65%</span>
-            </label>
             <button class="mini-btn" id="stop-voice-btn" type="button">停止</button>
           </div>
         </div>
-        <p class="voice-note">ボタンを押すと音声が再生されます。端末やイヤホンの<strong>音量に注意</strong>してください（音源は配布元ページから直接読み込みます）。</p>
+        <p class="voice-note">ボタンを押すと音声が再生されます。端末やイヤホンの<strong>音量に注意</strong>してください。</p>
         <div class="voice-grid" id="voice-grid" role="group" aria-label="再生できる語録一覧"></div>
         <div class="voice-footer">
           <span class="voice-status" id="voice-status" aria-live="polite">語録ボタンをクリックすると再生します</span>
-          <span class="voice-source">音源元: <a href="https://mini.kaedeee.com/yjsnpi-best" target="_blank" rel="noopener noreferrer">mini.kaedeee.com/yjsnpi-best</a></span>
         </div>
       </section>
 
@@ -1046,7 +1040,7 @@
         </article>
         <article class="extra-card">
           <div class="extra-label">目標時刻 (日本標準時)</div>
-          <div class="extra-value">2027 / 01 / 01 00:00:00</div>
+          <div class="extra-value" id="target-time-value">2027 / 01 / 01 00:00:00</div>
         </article>
         <article class="extra-card">
           <div class="extra-label">年越し合言葉</div>
@@ -1122,6 +1116,7 @@
       const progressTrackEl = document.getElementById('progress-track');
       const progressFillEl = document.getElementById('progress-fill');
       const beastDayEl = document.getElementById('beast-day-countdown');
+      const targetTimeValueEl = document.getElementById('target-time-value');
       const quoteTextEl = document.getElementById('quote-text');
       const nextQuoteBtn = document.getElementById('next-quote-btn');
       const toggleDanmakuBtn = document.getElementById('toggle-danmaku-btn');
@@ -1330,13 +1325,11 @@
         if (celebrating) return;
         celebrating = true;
         document.body.classList.add('celebrating');
-        eyebrowEl.textContent = 'HAPPY NEW YEAR 2027 (JST)';
-        headlineEl.innerHTML = '<span class="accent-gold">あけおめ！ 2027年</span> いい世、来いよ！';
-        daysCardEl.hidden = true;
-        daysEl.textContent = '00';
-        hoursEl.textContent = '00';
-        minutesEl.textContent = '00';
-        secondsEl.textContent = '00';
+        eyebrowEl.textContent = 'あけおめ！2027年 — 次の野獣の日 (2027/08/10 11:45:14 JST) まで';
+        headlineEl.innerHTML = '<span class="accent-gold">いい世、来いよ！</span> 野獣の日2027';
+        if (targetTimeValueEl) {
+          targetTimeValueEl.textContent = '2027 / 08 / 10 11:45:14';
+        }
         setImage(2, true);
         burstConfetti(180);
         setTimeout(() => { if (celebrating) burstConfetti(110); }, 900);
@@ -1356,10 +1349,40 @@
         const diffMs = TARGET_2027_MS - nowMs;
         if (diffMs <= 0) {
           enterCelebration();
-          remainingSecondsLabelEl.textContent = '2027年 到達！';
-          yearProgressLabelEl.textContent = '2026年 進行率 100.0000%';
-          progressFillEl.style.width = '100%';
-          progressTrackEl.setAttribute('aria-valuenow', '100');
+          const beastMainDiff = BEAST_DAY_2027_MS - nowMs;
+          if (beastMainDiff <= 0) {
+            daysCardEl.hidden = true;
+            hoursEl.textContent = '00';
+            minutesEl.textContent = '00';
+            secondsEl.textContent = '00';
+            remainingSecondsLabelEl.textContent = '野獣の日 2027 到達！';
+            yearProgressLabelEl.textContent = '野獣の日まで 100.0000%';
+            progressFillEl.style.width = '100%';
+            progressTrackEl.setAttribute('aria-valuenow', '100');
+          } else {
+            const bTotalSec = Math.ceil(beastMainDiff / 1000);
+            const bDaysMain = Math.floor(bTotalSec / 86400);
+            const bHoursMain = Math.floor((bTotalSec % 86400) / 3600);
+            const bMinutesMain = Math.floor((bTotalSec % 3600) / 60);
+            const bSecondsMain = bTotalSec % 60;
+            if (bDaysMain > 0) {
+              daysCardEl.hidden = false;
+              daysEl.textContent = pad2(bDaysMain);
+            } else {
+              daysCardEl.hidden = true;
+            }
+            hoursEl.textContent = pad2(bHoursMain);
+            minutesEl.textContent = pad2(bMinutesMain);
+            secondsEl.textContent = pad2(bSecondsMain);
+            remainingSecondsLabelEl.textContent = `野獣の日まで残り ${bTotalSec.toLocaleString('ja-JP')} 秒`;
+            const bPct = Math.min(
+              100,
+              Math.max(0, ((nowMs - TARGET_2027_MS) / (BEAST_DAY_2027_MS - TARGET_2027_MS)) * 100)
+            );
+            yearProgressLabelEl.textContent = `野獣の日まで ${bPct.toFixed(4)}%`;
+            progressFillEl.style.width = `${bPct.toFixed(4)}%`;
+            progressTrackEl.setAttribute('aria-valuenow', bPct.toFixed(1));
+          }
         } else {
           const totalSec = Math.ceil(diffMs / 1000);
           const days = Math.floor(totalSec / 86400);
@@ -1423,11 +1446,20 @@
 
       window.addEventListener('resize', resizeCanvas);
 
-      const VOICES = [{"title": "やりますねえ", "quote": "「やりますねえ」", "url": "https://mini.kaedeee.com/music/yjsnpi-best/1_%E9%87%8E%E7%8D%A3%E3%80%8C%E3%82%84%E3%82%8A%E3%81%BE%E3%81%99%E3%81%AD%E3%81%88%E3%80%8D.mp3"}, {"title": "ファ！？", "quote": "「ファ！？」", "url": "https://mini.kaedeee.com/music/yjsnpi-best/4_%E9%87%8E%E7%8D%A3%E3%80%8C%E3%83%95%E3%82%A1%EF%BC%81%EF%BC%9F%E3%80%8D.mp3"}, {"title": "入って、どうぞ", "quote": "「入って、どうぞ」", "url": "https://mini.kaedeee.com/music/yjsnpi-best/12_%E9%87%8E%E7%8D%A3%E3%80%8C%E5%85%A5%E3%81%A3%E3%81%A6%E3%80%81%E3%81%A9%E3%81%86%E3%81%9E%E3%80%8D.mp3"}, {"title": "ま、多少はね？", "quote": "「ま、多少はね？」", "url": "https://mini.kaedeee.com/music/yjsnpi-best/13_%E9%87%8E%E7%8D%A3%E3%80%8C%E3%81%BE%E3%80%81%E5%A4%9A%E5%B0%91%E3%81%AF%E3%81%AD%EF%BC%9F%E3%80%8D.mp3"}, {"title": "白菜かけますね", "quote": "「白菜かけますね」", "url": "https://mini.kaedeee.com/music/yjsnpi-best/14_%E9%87%8E%E7%8D%A3%E3%80%8C%E7%99%BD%E8%8F%9C%E3%81%8B%E3%81%91%E3%81%BE%E3%81%99%E3%81%AD%E3%80%8D.mp3"}, {"title": "こ↑こ↓", "quote": "「こ↑こ↓」", "url": "https://mini.kaedeee.com/music/yjsnpi-best/16_%E9%87%8E%E7%8D%A3%E3%80%8C%E3%81%93%E2%86%91%E3%81%93%E2%86%93%E3%80%8D.mp3"}];
+      const VOICES = [
+        {"title": "やりますねえ", "quote": "「やりますねえ」", "url": "https://mini.kaedeee.com/music/yjsnpi-best/1_%E9%87%8E%E7%8D%A3%E3%80%8C%E3%82%84%E3%82%8A%E3%81%BE%E3%81%99%E3%81%AD%E3%81%88%E3%80%8D.mp3"},
+        {"title": "あああああ", "quote": "「あああああ」", "url": "https://mini.kaedeee.com/music/yjsnpi-best/2_%E9%87%8E%E7%8D%A3%E3%80%8C%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%80%8D.mp3"},
+        {"title": "オォン！アォン！", "quote": "「オォン！アォン！」", "url": "https://mini.kaedeee.com/music/yjsnpi-best/3_%E9%87%8E%E7%8D%A3%E3%80%8C%E3%82%AA%E3%82%A9%E3%83%B3%EF%BC%81%E3%82%A2%E3%82%A9%E3%83%B3%EF%BC%81%E3%80%8D.mp3"},
+        {"title": "ファ！？", "quote": "「ファ！？」", "url": "https://mini.kaedeee.com/music/yjsnpi-best/4_%E9%87%8E%E7%8D%A3%E3%80%8C%E3%83%95%E3%82%A1%EF%BC%81%EF%BC%9F%E3%80%8D.mp3"},
+        {"title": "ファッ！？ウーン", "quote": "「ファッ！？ウーン（心肺停止）」", "url": "https://mini.kaedeee.com/music/yjsnpi-best/5_%E9%87%8E%E7%8D%A3%E3%80%8C%E3%83%95%E3%82%A1%E3%83%83%EF%BC%81%EF%BC%9F%E3%82%A6%E3%83%BC%E3%83%B3%EF%BC%88%E5%BF%83%E8%82%BA%E5%81%9C%E6%AD%A2%EF%BC%89%E3%80%8D.mp3"},
+        {"title": "ヌッ！", "quote": "「ヌッ！」", "url": "https://mini.kaedeee.com/music/yjsnpi-best/10_%E9%87%8E%E7%8D%A3%E3%80%8C%E3%83%8C%E3%83%83%EF%BC%81%E3%80%8D.mp3"},
+        {"title": "入って、どうぞ", "quote": "「入って、どうぞ」", "url": "https://mini.kaedeee.com/music/yjsnpi-best/12_%E9%87%8E%E7%8D%A3%E3%80%8C%E5%85%A5%E3%81%A3%E3%81%A6%E3%80%81%E3%81%A9%E3%81%86%E3%81%9E%E3%80%8D.mp3"},
+        {"title": "ま、多少はね？", "quote": "「ま、多少はね？」", "url": "https://mini.kaedeee.com/music/yjsnpi-best/13_%E9%87%8E%E7%8D%A3%E3%80%8C%E3%81%BE%E3%80%81%E5%A4%9A%E5%B0%91%E3%81%AF%E3%81%AD%EF%BC%9F%E3%80%8D.mp3"},
+        {"title": "白菜かけますね", "quote": "「白菜かけますね」", "url": "https://mini.kaedeee.com/music/yjsnpi-best/14_%E9%87%8E%E7%8D%A3%E3%80%8C%E7%99%BD%E8%8F%9C%E3%81%8B%E3%81%91%E3%81%BE%E3%81%99%E3%81%AD%E3%80%8D.mp3"},
+        {"title": "こ↑こ↓", "quote": "「こ↑こ↓」", "url": "https://mini.kaedeee.com/music/yjsnpi-best/16_%E9%87%8E%E7%8D%A3%E3%80%8C%E3%81%93%E2%86%91%E3%81%93%E2%86%93%E3%80%8D.mp3"}
+      ];
       const voiceGridEl = document.getElementById('voice-grid');
       const voiceStatusEl = document.getElementById('voice-status');
-      const voiceVolumeEl = document.getElementById('voice-volume');
-      const voiceVolumeLabelEl = document.getElementById('voice-volume-label');
       const stopVoiceBtn = document.getElementById('stop-voice-btn');
       let activeAudio = null;
       let activeVoiceIdx = -1;
@@ -1477,7 +1509,6 @@
         const audio = new Audio();
         audio.preload = 'auto';
         audio.referrerPolicy = 'no-referrer';
-        audio.volume = Number(voiceVolumeEl.value) / 100;
         audio.src = item.url;
         activeAudio = audio;
         audio.addEventListener('playing', () => {
@@ -1497,7 +1528,7 @@
         audio.addEventListener('error', () => {
           if (activeAudio !== audio) return;
           updateVoiceButtons('error');
-          setVoiceStatus(`直接再生に失敗しました。右の音源元ページから再生できます。`, true);
+          setVoiceStatus(`音声を読み込めませんでした。時間をおいて試してください。`, true);
           activeAudio = null;
         });
         const playPromise = audio.play();
@@ -1505,7 +1536,7 @@
           playPromise.catch((err) => {
             if (activeAudio !== audio) return;
             updateVoiceButtons('error');
-            setVoiceStatus(`再生できませんでした（${err && err.name ? err.name : 'エラー'}）。音源元ページをご確認ください。`, true);
+            setVoiceStatus(`再生できませんでした（${err && err.name ? err.name : 'エラー'}）。`, true);
             activeAudio = null;
           });
         }
@@ -1531,13 +1562,6 @@
           voiceGridEl.appendChild(btn);
         });
       }
-      voiceVolumeEl.addEventListener('input', () => {
-        const val = Number(voiceVolumeEl.value);
-        voiceVolumeLabelEl.textContent = `${val}%`;
-        if (activeAudio) {
-          activeAudio.volume = val / 100;
-        }
-      });
       stopVoiceBtn.addEventListener('click', () => stopVoice(true));
       renderVoices();
       renderThumbs();
