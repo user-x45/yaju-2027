@@ -935,6 +935,85 @@
         padding: 8px 9px;
       }
     }
+    .mv-panel {
+      width: 100%;
+      padding: 14px 16px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.36);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+    .mv-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .mv-frame-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid rgba(255, 225, 125, 0.22);
+    }
+    .mv-frame-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .mv-tap-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.42), transparent 36%);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 12px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mv-tap-overlay.hidden {
+      display: none;
+      pointer-events: none;
+    }
+    .mv-tap-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 225, 125, 0.55);
+      background: rgba(14, 10, 7, 0.86);
+      color: var(--gold-bright);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    @media (max-width: 640px) {
+      .mv-panel {
+        padding: 12px 12px 13px;
+      }
+      .mv-tap-pill {
+        font-size: 0.72rem;
+        padding: 6px 10px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1024,6 +1103,30 @@
         <div class="voice-grid" id="voice-grid" role="group" aria-label="再生できる語録一覧"></div>
         <div class="voice-footer">
           <span class="voice-status" id="voice-status" aria-live="polite">語録ボタンをクリックすると再生します</span>
+        </div>
+      </section>
+
+      <section class="mv-panel" aria-label="INMU KING MV">
+        <div class="mv-header">
+          <div class="voice-title-group">
+            <span class="voice-title">INMU KING MV</span>
+            <span class="volume-warning-badge">▲ 音量に注意</span>
+          </div>
+          <button class="mini-btn" id="mv-mute-btn" type="button" aria-pressed="true">ミュート解除</button>
+        </div>
+        <p class="voice-note">ミュートでループ自動再生中です。動画をタップするとミュート解除できます。<strong>音量に注意</strong>してください。</p>
+        <div class="mv-frame-wrap">
+          <iframe
+            id="mv-iframe"
+            src="https://www.youtube.com/embed/RkcI7ase0H0?enablejsapi=1&autoplay=1&mute=1&loop=1&playlist=RkcI7ase0H0&playsinline=1&rel=0"
+            title="INMU KING MV"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+          ></iframe>
+          <button class="mv-tap-overlay" id="mv-tap-overlay" type="button" aria-label="タップしてミュート解除（音量に注意）">
+            <span class="mv-tap-pill">タップでミュート解除（音量注意）</span>
+          </button>
         </div>
       </section>
 
@@ -1563,6 +1666,87 @@
         });
       }
       stopVoiceBtn.addEventListener('click', () => stopVoice(true));
+
+      const mvIframe = document.getElementById('mv-iframe');
+      const mvTapOverlay = document.getElementById('mv-tap-overlay');
+      const mvMuteBtn = document.getElementById('mv-mute-btn');
+      let mvPlayer = null;
+      let mvMuted = true;
+
+      if (location.protocol === 'https:' || location.protocol === 'http:') {
+        const mvUrl = new URL(mvIframe.src);
+        mvUrl.searchParams.set('origin', location.origin);
+        mvIframe.src = mvUrl.toString();
+      }
+
+      function sendMvCommand(func, args = []) {
+        if (!mvIframe || !mvIframe.contentWindow) return;
+        mvIframe.contentWindow.postMessage(
+          JSON.stringify({ event: 'command', func, args }),
+          'https://www.youtube.com'
+        );
+      }
+
+      function updateMvUi() {
+        mvTapOverlay.classList.toggle('hidden', !mvMuted);
+        mvMuteBtn.textContent = mvMuted ? 'ミュート解除' : 'ミュート';
+        mvMuteBtn.setAttribute('aria-pressed', String(mvMuted));
+      }
+
+      function setMvMuted(nextMuted) {
+        mvMuted = nextMuted;
+        if (mvMuted) {
+          if (mvPlayer && typeof mvPlayer.mute === 'function') {
+            mvPlayer.mute();
+          } else {
+            sendMvCommand('mute');
+          }
+        } else {
+          if (mvPlayer && typeof mvPlayer.unMute === 'function') {
+            mvPlayer.unMute();
+            if (typeof mvPlayer.setVolume === 'function') mvPlayer.setVolume(100);
+            if (typeof mvPlayer.playVideo === 'function') mvPlayer.playVideo();
+          } else {
+            sendMvCommand('unMute');
+            sendMvCommand('setVolume', [100]);
+            sendMvCommand('playVideo');
+          }
+        }
+        updateMvUi();
+      }
+
+      mvTapOverlay.addEventListener('click', () => setMvMuted(false));
+      mvMuteBtn.addEventListener('click', () => setMvMuted(!mvMuted));
+      updateMvUi();
+
+      const prevYtReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        if (typeof prevYtReady === 'function') prevYtReady();
+        if (!window.YT || !window.YT.Player) return;
+        mvPlayer = new window.YT.Player('mv-iframe', {
+          events: {
+            onReady: (ev) => {
+              if (mvMuted) {
+                ev.target.mute();
+              } else {
+                ev.target.unMute();
+                ev.target.setVolume(100);
+              }
+              ev.target.playVideo();
+            },
+            onStateChange: (ev) => {
+              if (window.YT && ev.data === window.YT.PlayerState.ENDED) {
+                ev.target.playVideo();
+              }
+            },
+          },
+        });
+      };
+      const ytScript = document.createElement('script');
+      ytScript.src = 'https://www.youtube.com/iframe_api';
+      ytScript.async = true;
+      document.head.appendChild(ytScript);
+
       renderVoices();
       renderThumbs();
       setImage(0, false);
