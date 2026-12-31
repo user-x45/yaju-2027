@@ -1014,6 +1014,347 @@
         padding: 6px 10px;
       }
     }
+
+    /* 野獣チャット（上部配置） */
+    .chat-panel {
+      width: 100%;
+      max-width: 760px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 225, 125, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      margin: 0 auto;
+    }
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chat-title-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .chat-title {
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: var(--gold-bright);
+      letter-spacing: 0.03em;
+    }
+    .chat-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(203, 182, 148, 0.35);
+      background: rgba(20, 14, 9, 0.72);
+      color: var(--text-muted);
+    }
+    .chat-status-pill.live {
+      border-color: rgba(88, 214, 141, 0.65);
+      background: rgba(20, 62, 39, 0.55);
+      color: #a6f4c5;
+    }
+    .chat-status-pill.polling {
+      border-color: rgba(245, 184, 46, 0.58);
+      background: rgba(66, 44, 14, 0.58);
+      color: var(--gold-bright);
+    }
+    .chat-status-pill.error {
+      border-color: rgba(255, 118, 117, 0.65);
+      background: rgba(74, 24, 24, 0.55);
+      color: #ffb3b3;
+    }
+    .chat-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .chat-status-pill.live .chat-status-dot {
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+    .chat-online-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      background: rgba(245, 184, 46, 0.14);
+      border: 1px solid rgba(245, 184, 46, 0.32);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .chat-header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chat-mini-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(245, 184, 46, 0.24);
+      border-radius: 8px;
+      padding: 4px 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chat-mini-toggle input {
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+    .chat-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chat-body[hidden] {
+      display: none;
+    }
+    .chat-settings {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: rgba(14, 10, 7, 0.74);
+      border: 1px solid rgba(245, 184, 46, 0.28);
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.48;
+    }
+    .chat-settings[hidden] {
+      display: none;
+    }
+    .chat-settings code,
+    .chat-empty code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.73rem;
+      background: rgba(245, 184, 46, 0.12);
+      border: 1px solid rgba(245, 184, 46, 0.26);
+      color: var(--gold-bright);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+    .chat-settings-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chat-input {
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      color: var(--text-main);
+      background: rgba(14, 10, 7, 0.86);
+      border: 1px solid rgba(245, 184, 46, 0.3);
+      border-radius: 10px;
+      padding: 7px 10px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .chat-input::placeholder {
+      color: rgba(203, 182, 148, 0.56);
+    }
+    .chat-input:focus {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 2px rgba(245, 184, 46, 0.2);
+    }
+    .chat-input:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .chat-url-input {
+      flex: 1;
+      min-width: 190px;
+    }
+    .chat-messages {
+      height: 185px;
+      overflow-y: auto;
+      background: rgba(11, 8, 5, 0.72);
+      border: 1px solid rgba(245, 184, 46, 0.2);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      scroll-behavior: smooth;
+    }
+    .chat-empty {
+      margin: auto 0;
+      text-align: center;
+      font-size: 0.79rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .chat-msg {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 5px 8px;
+      border-radius: 9px;
+      background: rgba(36, 25, 15, 0.68);
+      border: 1px solid rgba(245, 184, 46, 0.14);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .chat-msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.69rem;
+      color: var(--text-muted);
+    }
+    .chat-msg-author {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+    .chat-msg-name {
+      font-weight: 900;
+      color: var(--gold-bright);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 180px;
+    }
+    .chat-msg-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.62rem;
+      opacity: 0.72;
+    }
+    .chat-msg-time {
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.72;
+    }
+    .chat-msg-text {
+      font-size: 0.85rem;
+      line-height: 1.42;
+      color: var(--text-main);
+    }
+    .chat-quick-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+    .chat-quick-chip {
+      flex-shrink: 0;
+      font-family: var(--font-sans);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      background: rgba(245, 184, 46, 0.11);
+      border: 1px solid rgba(245, 184, 46, 0.28);
+      border-radius: 999px;
+      padding: 3px 9px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .chat-quick-chip:hover:not(:disabled) {
+      background: rgba(245, 184, 46, 0.24);
+      border-color: var(--gold-bright);
+    }
+    .chat-quick-chip:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .chat-form {
+      display: grid;
+      grid-template-columns: 132px minmax(0, 1fr) auto;
+      gap: 6px;
+      align-items: center;
+    }
+    .chat-send-btn {
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #1c1003;
+      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--amber) 100%);
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 15px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+    .chat-send-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .chat-send-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .chat-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+    .chat-feedback {
+      min-height: 1.15em;
+      color: var(--text-muted);
+    }
+    .chat-feedback.error {
+      color: #ff9c9c;
+      font-weight: 700;
+    }
+    .chat-feedback.ok {
+      color: #a6f4c5;
+    }
+    .chat-char-count {
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 640px) {
+      .chat-panel {
+        padding: 10px 11px;
+        border-radius: 15px;
+      }
+      .chat-messages {
+        height: 162px;
+      }
+      .chat-form {
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+      .chat-name-input {
+        grid-column: 1 / -1;
+      }
+      .chat-msg-name {
+        max-width: 130px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1035,6 +1376,79 @@
     </header>
 
     <main class="hero">
+      <section class="chat-panel" id="chat-panel" aria-label="野獣チャット">
+        <div class="chat-header">
+          <div class="chat-title-group">
+            <span class="chat-title">野獣チャット</span>
+            <span class="chat-status-pill" id="chat-status-pill" aria-live="polite">
+              <span class="chat-status-dot" aria-hidden="true"></span>
+              <span id="chat-status-text">未設定</span>
+            </span>
+            <span class="chat-online-pill" id="chat-online-pill" hidden>0人接続</span>
+          </div>
+          <div class="chat-header-actions">
+            <label class="chat-mini-toggle" title="受信したチャットを弾幕に流す">
+              <input type="checkbox" id="chat-danmaku-sync" checked />
+              <span>弾幕連動</span>
+            </label>
+            <button class="mini-btn" id="chat-settings-btn" type="button" aria-expanded="false">接続設定</button>
+            <button class="mini-btn" id="chat-collapse-btn" type="button" aria-expanded="true">折りたたむ</button>
+          </div>
+        </div>
+
+        <div class="chat-body" id="chat-body">
+          <div class="chat-settings" id="chat-settings" hidden>
+            <p>Cloudflare Workers のURL（<code>https://...workers.dev</code>）を入力すると接続できます。常時接続するには <code>index.html</code> 内の <code>YAJU_CHAT_CONFIG.workerUrl</code> に設定してください。</p>
+            <div class="chat-settings-row">
+              <input
+                type="url"
+                class="chat-input chat-url-input"
+                id="chat-url-input"
+                placeholder="https://yaju-chat-worker.example.workers.dev"
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="WorkersチャットサーバーURL"
+              />
+              <button class="mini-btn" id="chat-url-save-btn" type="button">接続</button>
+              <button class="mini-btn" id="chat-url-reset-btn" type="button">リセット</button>
+            </div>
+          </div>
+
+          <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-relevant="additions">
+            <div class="chat-empty" id="chat-empty">
+              <span id="chat-empty-text">チャットサーバーURLが未設定です。</span>
+            </div>
+          </div>
+
+          <div class="chat-quick-row" id="chat-quick-row" role="group" aria-label="定型語録を挿入"></div>
+
+          <form class="chat-form" id="chat-form" autocomplete="off">
+            <input
+              type="text"
+              class="chat-input chat-name-input"
+              id="chat-name-input"
+              maxlength="20"
+              placeholder="名前（任意）"
+              aria-label="表示名（最大20文字）"
+            />
+            <input
+              type="text"
+              class="chat-input chat-text-input"
+              id="chat-text-input"
+              maxlength="200"
+              placeholder="メッセージを入力して年越しで盛り上がろう！"
+              aria-label="チャットメッセージ（最大200文字）"
+            />
+            <button class="chat-send-btn" id="chat-send-btn" type="submit">送信</button>
+          </form>
+
+          <div class="chat-footer">
+            <span class="chat-feedback" id="chat-feedback" aria-live="polite">Workers URL を設定するとリアルタイムで交流できます</span>
+            <span class="chat-char-count" id="chat-char-count">0 / 200</span>
+          </div>
+        </div>
+      </section>
+
       <div class="portrait-stage">
         <div class="sunburst" aria-hidden="true"></div>
         <button class="portrait-frame" id="portrait-btn" type="button" title="クリックで次の画像に切り替え" aria-label="野獣先輩の画像を切り替える">
@@ -1160,6 +1574,18 @@
   <script>
     (() => {
       'use strict';
+
+      // ================================================================
+      // 野獣チャット Cloudflare Workers 接続先URL設定
+      // デプロイした Workers のURL（例: https://yaju-chat-worker.your-subdomain.workers.dev）
+      // を workerUrl に設定してください（末尾スラッシュ不要）。
+      // 空文字 '' のままにすると「未設定」案内が表示されます。
+      // ================================================================
+      const YAJU_CHAT_CONFIG = {
+        workerUrl: 'https://yaju-chat-worker.user-x45.workers.dev',
+        pollIntervalMs: 4000,
+        maxDisplayMessages: 120,
+      };
 
       const TARGET_2027_MS = Date.parse('2027-01-01T00:00:00+09:00');
       const START_2026_MS = Date.parse('2026-01-01T00:00:00+09:00');
@@ -1755,6 +2181,712 @@
       scheduleDanmaku();
       update();
       setInterval(update, 200);
+
+      // ======================== 野獣チャット ========================
+      const chatStatusPill = document.getElementById('chat-status-pill');
+      const chatStatusText = document.getElementById('chat-status-text');
+      const chatOnlinePill = document.getElementById('chat-online-pill');
+      const chatDanmakuSync = document.getElementById('chat-danmaku-sync');
+      const chatSettingsBtn = document.getElementById('chat-settings-btn');
+      const chatCollapseBtn = document.getElementById('chat-collapse-btn');
+      const chatBody = document.getElementById('chat-body');
+      const chatSettings = document.getElementById('chat-settings');
+      const chatUrlInput = document.getElementById('chat-url-input');
+      const chatUrlSaveBtn = document.getElementById('chat-url-save-btn');
+      const chatUrlResetBtn = document.getElementById('chat-url-reset-btn');
+      const chatMessagesEl = document.getElementById('chat-messages');
+      const chatQuickRow = document.getElementById('chat-quick-row');
+      const chatForm = document.getElementById('chat-form');
+      const chatNameInput = document.getElementById('chat-name-input');
+      const chatTextInput = document.getElementById('chat-text-input');
+      const chatSendBtn = document.getElementById('chat-send-btn');
+      const chatFeedbackEl = document.getElementById('chat-feedback');
+      const chatCharCountEl = document.getElementById('chat-char-count');
+
+      const CHAT_STORAGE_KEYS = {
+        workerUrl: 'yaju_chat_worker_url_v1',
+        name: 'yaju_chat_name_v1',
+        clientId: 'yaju_chat_client_id_v1',
+        danmakuSync: 'yaju_chat_danmaku_sync_v1',
+      };
+      const CHAT_QUICK_PHRASES = [
+        'やりますねぇ！',
+        'いい世、来いよ！',
+        'こ↑こ↓',
+        '114514',
+        'あけおめ！',
+        '良いお年を！',
+      ];
+      const CHAT_AUTHOR_COLORS = [
+        '#ffe17d',
+        '#ffb36b',
+        '#a6f4c5',
+        '#8fd3ff',
+        '#f5b7ff',
+        '#ffd1dc',
+      ];
+
+      function readStorage(key, fallback = '') {
+        try {
+          const val = localStorage.getItem(key);
+          return val === null ? fallback : val;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function writeStorage(key, value) {
+        try {
+          if (value === null || value === '') {
+            localStorage.removeItem(key);
+          } else {
+            localStorage.setItem(key, String(value));
+          }
+        } catch {
+          // ignore
+        }
+      }
+
+      function getOrCreateChatClientId() {
+        const existing = readStorage(CHAT_STORAGE_KEYS.clientId, '');
+        if (/^[a-zA-Z0-9_-]{8,64}$/.test(existing)) return existing;
+        const raw =
+          window.crypto && typeof window.crypto.randomUUID === 'function'
+            ? window.crypto.randomUUID().replace(/-/g, '')
+            : `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+        const cid = `yc_${raw}`.slice(0, 40);
+        writeStorage(CHAT_STORAGE_KEYS.clientId, cid);
+        return cid;
+      }
+
+      function normalizeWorkerUrl(rawUrl) {
+        const trimmed = String(rawUrl || '').trim();
+        if (!trimmed) return { ok: true, url: '' };
+        let parsed;
+        try {
+          parsed = new URL(trimmed);
+        } catch {
+          return { ok: false, error: 'URL形式が正しくありません（https:// から入力してください）。' };
+        }
+        if (parsed.username || parsed.password) {
+          return { ok: false, error: '認証情報を含むURLは使用できません。' };
+        }
+        const isLocalHttp =
+          parsed.protocol === 'http:' &&
+          (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1');
+        if (parsed.protocol !== 'https:' && !isLocalHttp) {
+          return { ok: false, error: '安全のため https:// のURLのみ指定できます（ローカル開発は localhost 可）。' };
+        }
+        const cleanPath = parsed.pathname.replace(/\/+$/, '');
+        return { ok: true, url: `${parsed.origin}${cleanPath}` };
+      }
+
+      function toWebSocketUrl(baseUrl) {
+        const parsed = new URL(baseUrl);
+        parsed.protocol = parsed.protocol === 'https:' ? 'wss:' : 'ws:';
+        parsed.pathname = `${parsed.pathname.replace(/\/+$/, '')}/ws`;
+        parsed.search = '';
+        parsed.hash = '';
+        return parsed.toString();
+      }
+
+      function formatChatTime(ms) {
+        try {
+          return new Intl.DateTimeFormat('ja-JP', {
+            timeZone: 'Asia/Tokyo',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+          }).format(new Date(ms));
+        } catch {
+          return '--:--';
+        }
+      }
+
+      function pickAuthorColor(tag) {
+        const s = String(tag || '0');
+        let hash = 0;
+        for (let i = 0; i < s.length; i += 1) {
+          hash = (hash * 31 + s.charCodeAt(i)) >>> 0;
+        }
+        return CHAT_AUTHOR_COLORS[hash % CHAT_AUTHOR_COLORS.length];
+      }
+
+      const chatState = {
+        workerUrl: '',
+        clientId: getOrCreateChatClientId(),
+        ws: null,
+        wsConnected: false,
+        httpConnected: false,
+        pingTimer: null,
+        pollTimer: null,
+        reconnectTimer: null,
+        reconnectAttempt: 0,
+        seenIds: new Set(),
+        messages: [],
+        latestId: 0,
+        sending: false,
+        cooldownTimer: null,
+        cooldownUntil: 0,
+        connectionGen: 0,
+      };
+
+      function setChatStatus(mode, label) {
+        chatStatusPill.classList.remove('live', 'polling', 'error');
+        if (mode === 'live' || mode === 'polling' || mode === 'error') {
+          chatStatusPill.classList.add(mode);
+        }
+        chatStatusText.textContent = label;
+      }
+
+      function setChatOnline(count) {
+        if (typeof count === 'number' && count >= 0 && chatState.workerUrl) {
+          chatOnlinePill.hidden = false;
+          chatOnlinePill.textContent = `${count}人接続`;
+        } else {
+          chatOnlinePill.hidden = true;
+        }
+      }
+
+      function setChatFeedback(text, kind = '') {
+        chatFeedbackEl.textContent = text;
+        chatFeedbackEl.classList.remove('error', 'ok');
+        if (kind === 'error' || kind === 'ok') {
+          chatFeedbackEl.classList.add(kind);
+        }
+      }
+
+      function updateChatControlsEnabled() {
+        const configured = Boolean(chatState.workerUrl) && (chatState.wsConnected || chatState.httpConnected);
+        const cooling = Date.now() < chatState.cooldownUntil;
+        chatTextInput.disabled = !configured;
+        chatNameInput.disabled = !configured;
+        chatSendBtn.disabled = !configured || chatState.sending || cooling;
+        const chips = chatQuickRow.querySelectorAll('.chat-quick-chip');
+        chips.forEach((chip) => {
+          chip.disabled = !configured;
+        });
+      }
+
+      function updateChatCharCount() {
+        const len = Array.from(chatTextInput.value || '').length;
+        chatCharCountEl.textContent = `${len} / 200`;
+      }
+
+      function startSendCooldown(seconds) {
+        const waitSec = Math.max(1, Math.min(30, Number(seconds) || 2));
+        chatState.cooldownUntil = Date.now() + waitSec * 1000;
+        clearInterval(chatState.cooldownTimer);
+        const tick = () => {
+          const leftMs = chatState.cooldownUntil - Date.now();
+          if (leftMs <= 0) {
+            clearInterval(chatState.cooldownTimer);
+            chatState.cooldownTimer = null;
+            chatSendBtn.textContent = '送信';
+            updateChatControlsEnabled();
+            return;
+          }
+          chatSendBtn.textContent = `${Math.ceil(leftMs / 1000)}秒`;
+          updateChatControlsEnabled();
+        };
+        tick();
+        chatState.cooldownTimer = setInterval(tick, 250);
+      }
+
+      function clearChatEmptyState() {
+        const existing = chatMessagesEl.querySelector('.chat-empty');
+        if (existing) existing.remove();
+      }
+
+      function renderChatEmptyState(kind) {
+        chatMessagesEl.textContent = '';
+        const box = document.createElement('div');
+        box.className = 'chat-empty';
+
+        if (kind === 'unconfigured') {
+          const msg = document.createElement('span');
+          msg.textContent = 'チャットサーバーURLが未設定です。';
+          const hint = document.createElement('span');
+          hint.appendChild(document.createTextNode('index.html 内の '));
+          const code = document.createElement('code');
+          code.textContent = 'YAJU_CHAT_CONFIG.workerUrl';
+          hint.appendChild(code);
+          hint.appendChild(document.createTextNode(' に Workers URL を設定すると自動接続します。'));
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mini-btn';
+          btn.textContent = '今すぐURLを入力して試す';
+          btn.addEventListener('click', () => {
+            chatSettings.hidden = false;
+            chatSettingsBtn.setAttribute('aria-expanded', 'true');
+            chatUrlInput.focus();
+          });
+          box.appendChild(msg);
+          box.appendChild(hint);
+          box.appendChild(btn);
+        } else if (kind === 'empty') {
+          const msg = document.createElement('span');
+          msg.textContent = 'まだメッセージがありません。最初の一言を送ってみよう！';
+          box.appendChild(msg);
+        } else if (kind === 'error') {
+          const msg = document.createElement('span');
+          msg.textContent = 'チャットサーバーに接続できませんでした。URL や CORS 設定を確認してください。';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mini-btn';
+          btn.textContent = '再接続';
+          btn.addEventListener('click', () => connectChat(chatState.workerUrl));
+          box.appendChild(msg);
+          box.appendChild(btn);
+        } else {
+          const msg = document.createElement('span');
+          msg.textContent = 'チャット履歴を読み込み中…';
+          box.appendChild(msg);
+        }
+        chatMessagesEl.appendChild(box);
+      }
+
+      function createChatMessageElement(msg) {
+        const item = document.createElement('article');
+        item.className = 'chat-msg';
+
+        const meta = document.createElement('div');
+        meta.className = 'chat-msg-meta';
+
+        const author = document.createElement('span');
+        author.className = 'chat-msg-author';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'chat-msg-name';
+        nameEl.style.color = pickAuthorColor(msg.senderTag);
+        nameEl.textContent = String(msg.name || '名無し野獣');
+
+        const tagEl = document.createElement('span');
+        tagEl.className = 'chat-msg-tag';
+        tagEl.textContent = `#${String(msg.senderTag || '000000')}`;
+
+        author.appendChild(nameEl);
+        author.appendChild(tagEl);
+
+        const timeEl = document.createElement('time');
+        timeEl.className = 'chat-msg-time';
+        timeEl.textContent = formatChatTime(msg.createdAt || Date.now());
+
+        meta.appendChild(author);
+        meta.appendChild(timeEl);
+
+        const textEl = document.createElement('p');
+        textEl.className = 'chat-msg-text';
+        textEl.textContent = String(msg.text || '');
+
+        item.appendChild(meta);
+        item.appendChild(textEl);
+        return item;
+      }
+
+      function appendChatMessages(incoming, allowDanmaku = false) {
+        if (!Array.isArray(incoming) || incoming.length === 0) {
+          if (chatState.messages.length === 0) {
+            renderChatEmptyState('empty');
+          }
+          return;
+        }
+
+        const nearBottom =
+          chatMessagesEl.scrollHeight - chatMessagesEl.scrollTop - chatMessagesEl.clientHeight < 60;
+        let addedCount = 0;
+
+        for (const msg of incoming) {
+          if (!msg || typeof msg !== 'object') continue;
+          const id = Number(msg.id);
+          if (!Number.isFinite(id) || chatState.seenIds.has(id)) continue;
+          chatState.seenIds.add(id);
+          if (id > chatState.latestId) chatState.latestId = id;
+          chatState.messages.push(msg);
+          clearChatEmptyState();
+          chatMessagesEl.appendChild(createChatMessageElement(msg));
+          addedCount += 1;
+
+          if (allowDanmaku && chatDanmakuSync.checked && typeof msg.text === 'string') {
+            spawnDanmaku(msg.text, true);
+          }
+        }
+
+        const maxDisplay = YAJU_CHAT_CONFIG.maxDisplayMessages || 120;
+        while (chatState.messages.length > maxDisplay) {
+          chatState.messages.shift();
+          if (chatMessagesEl.firstChild) {
+            chatMessagesEl.removeChild(chatMessagesEl.firstChild);
+          }
+        }
+
+        if (addedCount > 0 && nearBottom) {
+          chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+        }
+      }
+
+      function teardownChatConnections() {
+        chatState.connectionGen += 1;
+        clearInterval(chatState.pingTimer);
+        chatState.pingTimer = null;
+        clearInterval(chatState.pollTimer);
+        chatState.pollTimer = null;
+        clearTimeout(chatState.reconnectTimer);
+        chatState.reconnectTimer = null;
+        if (chatState.ws) {
+          const oldWs = chatState.ws;
+          chatState.ws = null;
+          oldWs.onopen = null;
+          oldWs.onmessage = null;
+          oldWs.onerror = null;
+          oldWs.onclose = null;
+          try {
+            oldWs.close(1000, 'reconnect');
+          } catch {
+            // ignore
+          }
+        }
+        chatState.wsConnected = false;
+        chatState.httpConnected = false;
+      }
+
+      async function pollChatMessages(gen) {
+        if (gen !== chatState.connectionGen || !chatState.workerUrl || chatState.wsConnected) return;
+        try {
+          const url = new URL(`${chatState.workerUrl}/api/messages`);
+          if (chatState.latestId > 0) {
+            url.searchParams.set('after', String(chatState.latestId));
+          }
+          url.searchParams.set('limit', '80');
+          const res = await fetch(url.toString(), { method: 'GET', mode: 'cors' });
+          if (gen !== chatState.connectionGen) return;
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const data = await res.json();
+          if (gen !== chatState.connectionGen || chatState.wsConnected) return;
+          if (!data || !data.ok) {
+            throw new Error(data && data.error ? data.error : '応答が不正です');
+          }
+          if (!chatState.wsConnected) {
+            chatState.httpConnected = true;
+            updateChatControlsEnabled();
+            setChatStatus('polling', '自動更新 (HTTP)');
+          }
+          setChatOnline(data.online);
+          const isInitial = chatState.messages.length === 0;
+          appendChatMessages(data.messages, !isInitial);
+          if (typeof data.latestId === 'number' && data.latestId > chatState.latestId) {
+            chatState.latestId = data.latestId;
+          }
+          setChatFeedback('リアルタイム接続できない環境のため自動更新中です', '');
+        } catch (err) {
+          if (gen !== chatState.connectionGen) return;
+          if (!chatState.wsConnected) {
+            chatState.httpConnected = false;
+            updateChatControlsEnabled();
+            setChatStatus('error', '接続エラー');
+            setChatFeedback(`接続できません: ${err && err.message ? err.message : '通信エラー'}`, 'error');
+            if (chatState.messages.length === 0) {
+              renderChatEmptyState('error');
+            }
+          }
+        }
+      }
+
+      function startHttpPolling(gen) {
+        clearInterval(chatState.pollTimer);
+        pollChatMessages(gen);
+        chatState.pollTimer = setInterval(
+          () => pollChatMessages(gen),
+          YAJU_CHAT_CONFIG.pollIntervalMs || 4000
+        );
+      }
+
+      function scheduleWsReconnect(gen) {
+        if (gen !== chatState.connectionGen || !chatState.workerUrl) return;
+        clearTimeout(chatState.reconnectTimer);
+        const delayMs = Math.min(30_000, 2000 * Math.pow(1.6, chatState.reconnectAttempt));
+        chatState.reconnectAttempt += 1;
+        chatState.reconnectTimer = setTimeout(() => {
+          if (gen === chatState.connectionGen && !chatState.wsConnected) {
+            openChatWebSocket(gen);
+          }
+        }, delayMs);
+      }
+
+      function openChatWebSocket(gen) {
+        if (gen !== chatState.connectionGen || !chatState.workerUrl) return;
+        if (typeof WebSocket !== 'function') {
+          startHttpPolling(gen);
+          return;
+        }
+
+        let wsUrl;
+        try {
+          wsUrl = toWebSocketUrl(chatState.workerUrl);
+        } catch {
+          setChatStatus('error', 'URLエラー');
+          return;
+        }
+
+        let ws;
+        try {
+          ws = new WebSocket(wsUrl);
+        } catch {
+          startHttpPolling(gen);
+          return;
+        }
+        chatState.ws = ws;
+
+        ws.onopen = () => {
+          if (gen !== chatState.connectionGen || chatState.ws !== ws) {
+            try { ws.close(); } catch {}
+            return;
+          }
+          chatState.wsConnected = true;
+          updateChatControlsEnabled();
+          chatState.reconnectAttempt = 0;
+          clearInterval(chatState.pollTimer);
+          chatState.pollTimer = null;
+          setChatStatus('live', 'LIVE (WS)');
+          setChatFeedback('リアルタイム接続中（名前20文字・本文200文字まで）', 'ok');
+          clearInterval(chatState.pingTimer);
+          chatState.pingTimer = setInterval(() => {
+            if (ws.readyState === WebSocket.OPEN) {
+              try { ws.send('ping'); } catch {}
+            }
+          }, 25_000);
+        };
+
+        ws.onmessage = (event) => {
+          if (gen !== chatState.connectionGen || chatState.ws !== ws) return;
+          if (event.data === 'pong') return;
+          let data;
+          try {
+            data = JSON.parse(String(event.data));
+          } catch {
+            return;
+          }
+          if (!data || typeof data !== 'object') return;
+          if (typeof data.online === 'number') {
+            setChatOnline(data.online);
+          }
+          if (data.type === 'init') {
+            appendChatMessages(data.messages, false);
+            if (typeof data.latestId === 'number' && data.latestId > chatState.latestId) {
+              chatState.latestId = data.latestId;
+            }
+            chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+          } else if (data.type === 'message' && data.message) {
+            appendChatMessages([data.message], true);
+          } else if (data.type === 'error') {
+            setChatFeedback(String(data.message || '送信に失敗しました。'), 'error');
+            if (data.retryAfterSec) {
+              startSendCooldown(data.retryAfterSec);
+            }
+          }
+        };
+
+        ws.onerror = () => {
+          // onclose でフォールバックと再接続を実施
+        };
+
+        ws.onclose = () => {
+          if (gen !== chatState.connectionGen) return;
+          if (chatState.ws === ws) chatState.ws = null;
+          chatState.wsConnected = false;
+          chatState.httpConnected = false;
+          updateChatControlsEnabled();
+          clearInterval(chatState.pingTimer);
+          chatState.pingTimer = null;
+          startHttpPolling(gen);
+          scheduleWsReconnect(gen);
+        };
+      }
+
+      function connectChat(rawUrl) {
+        teardownChatConnections();
+        const norm = normalizeWorkerUrl(rawUrl);
+        if (!norm.ok) {
+          chatState.workerUrl = '';
+          setChatOnline(null);
+          setChatStatus('error', 'URLエラー');
+          setChatFeedback(norm.error, 'error');
+          renderChatEmptyState('unconfigured');
+          updateChatControlsEnabled();
+          return;
+        }
+
+        chatState.workerUrl = norm.url;
+        chatState.seenIds.clear();
+        chatState.messages = [];
+        chatState.latestId = 0;
+        chatState.reconnectAttempt = 0;
+        updateChatControlsEnabled();
+
+        if (!chatState.workerUrl) {
+          setChatOnline(null);
+          setChatStatus('', '未設定');
+          setChatFeedback('Workers URL を設定するとリアルタイムで交流できます', '');
+          renderChatEmptyState('unconfigured');
+          return;
+        }
+
+        setChatStatus('', '接続中…');
+        setChatFeedback('チャットサーバーに接続しています…', '');
+        renderChatEmptyState('loading');
+        const gen = chatState.connectionGen;
+        openChatWebSocket(gen);
+      }
+
+      async function sendChatMessage(event) {
+        event.preventDefault();
+        if (!chatState.workerUrl || chatState.sending || Date.now() < chatState.cooldownUntil) return;
+
+        const name = (chatNameInput.value || '').trim();
+        const text = (chatTextInput.value || '').trim();
+        if (!text) {
+          setChatFeedback('メッセージを入力してください。', 'error');
+          chatTextInput.focus();
+          return;
+        }
+        if (Array.from(name).length > 20) {
+          setChatFeedback('名前は 20 文字以内にしてください。', 'error');
+          return;
+        }
+        if (Array.from(text).length > 200) {
+          setChatFeedback('メッセージは 200 文字以内にしてください。', 'error');
+          return;
+        }
+
+        writeStorage(CHAT_STORAGE_KEYS.name, name);
+
+        // HTTP 応答で投稿成功を確認してから入力を消す。受信はWebSocket。
+        chatState.sending = true;
+        updateChatControlsEnabled();
+        try {
+          const sentText = chatTextInput.value;
+          const res = await fetch(`${chatState.workerUrl}/api/messages`, {
+            method: 'POST',
+            mode: 'cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name,
+              text,
+              clientId: chatState.clientId,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            const msg = data && data.error ? data.error : `送信失敗 (HTTP ${res.status})`;
+            setChatFeedback(msg, 'error');
+            if (res.status === 429) {
+              const retryAfter = Number.parseInt(res.headers.get('Retry-After') || '2', 10);
+              startSendCooldown(retryAfter);
+            }
+            return;
+          }
+          if (chatTextInput.value === sentText) chatTextInput.value = '';
+          updateChatCharCount();
+          if (typeof data.online === 'number') {
+            setChatOnline(data.online);
+          }
+          appendChatMessages([data.message], true);
+          setChatFeedback('送信しました', 'ok');
+          startSendCooldown(2);
+        } catch (err) {
+          setChatFeedback(
+            `送信できませんでした: ${err && err.message ? err.message : '通信エラー'}`,
+            'error'
+          );
+        } finally {
+          chatState.sending = false;
+          updateChatControlsEnabled();
+        }
+      }
+
+      function renderChatQuickPhrases() {
+        chatQuickRow.textContent = '';
+        CHAT_QUICK_PHRASES.forEach((phrase) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chat-quick-chip';
+          btn.textContent = phrase;
+          btn.addEventListener('click', () => {
+            if (!chatState.workerUrl) return;
+            const next = chatTextInput.value
+              ? `${chatTextInput.value} ${phrase}`
+              : phrase;
+            chatTextInput.value = Array.from(next).slice(0, 200).join('');
+            updateChatCharCount();
+            chatTextInput.focus();
+          });
+          chatQuickRow.appendChild(btn);
+        });
+      }
+
+      chatSettingsBtn.addEventListener('click', () => {
+        const open = chatSettings.hidden;
+        chatSettings.hidden = !open;
+        chatSettingsBtn.setAttribute('aria-expanded', String(open));
+        if (open) chatUrlInput.focus();
+      });
+
+      chatCollapseBtn.addEventListener('click', () => {
+        const open = chatBody.hidden;
+        chatBody.hidden = !open;
+        chatCollapseBtn.textContent = open ? '折りたたむ' : '開く';
+        chatCollapseBtn.setAttribute('aria-expanded', String(open));
+      });
+
+      chatUrlSaveBtn.addEventListener('click', () => {
+        const raw = chatUrlInput.value.trim();
+        const norm = normalizeWorkerUrl(raw);
+        if (!norm.ok) {
+          setChatFeedback(norm.error, 'error');
+          return;
+        }
+        writeStorage(CHAT_STORAGE_KEYS.workerUrl, norm.url);
+        chatUrlInput.value = norm.url;
+        chatSettings.hidden = true;
+        chatSettingsBtn.setAttribute('aria-expanded', 'false');
+        connectChat(norm.url);
+      });
+
+      chatUrlResetBtn.addEventListener('click', () => {
+        writeStorage(CHAT_STORAGE_KEYS.workerUrl, '');
+        const fallbackUrl = (YAJU_CHAT_CONFIG.workerUrl || '').trim();
+        chatUrlInput.value = fallbackUrl;
+        connectChat(fallbackUrl);
+      });
+
+      chatForm.addEventListener('submit', sendChatMessage);
+      chatTextInput.addEventListener('input', updateChatCharCount);
+      chatTextInput.addEventListener('keydown', (e) => {
+        if (e.isComposing) return;
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          chatForm.requestSubmit();
+        }
+      });
+      chatNameInput.addEventListener('change', () => {
+        writeStorage(CHAT_STORAGE_KEYS.name, (chatNameInput.value || '').trim());
+      });
+      chatDanmakuSync.addEventListener('change', () => {
+        writeStorage(CHAT_STORAGE_KEYS.danmakuSync, chatDanmakuSync.checked ? '1' : '0');
+      });
+
+      // 初期化
+      chatNameInput.value = readStorage(CHAT_STORAGE_KEYS.name, '');
+      chatDanmakuSync.checked = readStorage(CHAT_STORAGE_KEYS.danmakuSync, '1') !== '0';
+      renderChatQuickPhrases();
+      updateChatCharCount();
+
+      const savedWorkerUrl = readStorage(CHAT_STORAGE_KEYS.workerUrl, '');
+      const initialWorkerUrl = savedWorkerUrl || (YAJU_CHAT_CONFIG.workerUrl || '').trim();
+      chatUrlInput.value = initialWorkerUrl;
+      connectChat(initialWorkerUrl);
     })();
   </script>
 </body>
