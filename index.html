@@ -1163,7 +1163,7 @@
     }
     .chat-input {
       font-family: var(--font-sans);
-      font-size: 0.84rem;
+      font-size: 16px;
       color: var(--text-main);
       background: rgba(14, 10, 7, 0.86);
       border: 1px solid rgba(245, 184, 46, 0.3);
@@ -1376,6 +1376,62 @@
     </header>
 
     <main class="hero">
+
+      <div class="portrait-stage">
+        <div class="sunburst" aria-hidden="true"></div>
+        <button class="portrait-frame" id="portrait-btn" type="button" title="クリックで次の画像に切り替え" aria-label="野獣先輩の画像を切り替える">
+          <img id="portrait-img" src="" alt="野獣先輩の定番ミーム画像" />
+          <span class="portrait-counter" id="portrait-counter">1 / 10</span>
+          <span class="portrait-tag" id="portrait-tag">定番モード</span>
+        </button>
+        <div class="quote-toast" id="quote-toast" aria-hidden="true">やりますねぇ！</div>
+      </div>
+
+      <div class="thumb-strip" id="thumb-strip" role="group" aria-label="画像バリエーション選択"></div>
+
+      <p class="eyebrow" id="eyebrow">2027年1月1日 00:00:00 (JST) まで</p>
+      <h1 class="headline" id="headline">
+        <span class="accent-gold">いい世、来いよ！</span> 2027
+      </h1>
+
+      <section class="countdown-panel" aria-label="2027年までのカウントダウン">
+        <div class="countdown-grid">
+          <div class="time-card" id="days-card" hidden>
+            <div class="time-value" id="days">00</div>
+            <div class="time-label">日</div>
+          </div>
+          <div class="time-card">
+            <div class="time-value" id="hours">00</div>
+            <div class="time-label">時間</div>
+          </div>
+          <div class="time-sep" aria-hidden="true">:</div>
+          <div class="time-card">
+            <div class="time-value" id="minutes">00</div>
+            <div class="time-label">分</div>
+          </div>
+          <div class="time-sep" aria-hidden="true">:</div>
+          <div class="time-card seconds-card">
+            <div class="time-value" id="seconds">00</div>
+            <div class="time-label">秒</div>
+          </div>
+        </div>
+        <div class="sub-progress">
+          <div class="sub-progress-meta">
+            <span id="year-progress-label">2026年 進行率</span>
+            <span id="remaining-seconds-label">残り -- 秒</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="quote-bar">
+        <span class="quote-chip">本日の語録</span>
+        <p class="quote-text" id="quote-text">「やりますねぇ！」</p>
+        <button class="mini-btn" id="next-quote-btn" type="button">変更</button>
+      </div>
+
       <section class="chat-panel" id="chat-panel" aria-label="野獣チャット">
         <div class="chat-header">
           <div class="chat-title-group">
@@ -1448,61 +1504,6 @@
           </div>
         </div>
       </section>
-
-      <div class="portrait-stage">
-        <div class="sunburst" aria-hidden="true"></div>
-        <button class="portrait-frame" id="portrait-btn" type="button" title="クリックで次の画像に切り替え" aria-label="野獣先輩の画像を切り替える">
-          <img id="portrait-img" src="" alt="野獣先輩の定番ミーム画像" />
-          <span class="portrait-counter" id="portrait-counter">1 / 10</span>
-          <span class="portrait-tag" id="portrait-tag">定番モード</span>
-        </button>
-        <div class="quote-toast" id="quote-toast" aria-hidden="true">やりますねぇ！</div>
-      </div>
-
-      <div class="thumb-strip" id="thumb-strip" role="group" aria-label="画像バリエーション選択"></div>
-
-      <p class="eyebrow" id="eyebrow">2027年1月1日 00:00:00 (JST) まで</p>
-      <h1 class="headline" id="headline">
-        <span class="accent-gold">いい世、来いよ！</span> 2027
-      </h1>
-
-      <section class="countdown-panel" aria-label="2027年までのカウントダウン">
-        <div class="countdown-grid">
-          <div class="time-card" id="days-card" hidden>
-            <div class="time-value" id="days">00</div>
-            <div class="time-label">日</div>
-          </div>
-          <div class="time-card">
-            <div class="time-value" id="hours">00</div>
-            <div class="time-label">時間</div>
-          </div>
-          <div class="time-sep" aria-hidden="true">:</div>
-          <div class="time-card">
-            <div class="time-value" id="minutes">00</div>
-            <div class="time-label">分</div>
-          </div>
-          <div class="time-sep" aria-hidden="true">:</div>
-          <div class="time-card seconds-card">
-            <div class="time-value" id="seconds">00</div>
-            <div class="time-label">秒</div>
-          </div>
-        </div>
-        <div class="sub-progress">
-          <div class="sub-progress-meta">
-            <span id="year-progress-label">2026年 進行率</span>
-            <span id="remaining-seconds-label">残り -- 秒</span>
-          </div>
-          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
-            <div class="progress-fill" id="progress-fill"></div>
-          </div>
-        </div>
-      </section>
-
-      <div class="quote-bar">
-        <span class="quote-chip">本日の語録</span>
-        <p class="quote-text" id="quote-text">「やりますねぇ！」</p>
-        <button class="mini-btn" id="next-quote-btn" type="button">変更</button>
-      </div>
       <section class="voice-panel" aria-label="有名な語録ボイス再生">
         <div class="voice-header">
           <div class="voice-title-group">
