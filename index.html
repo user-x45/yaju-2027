@@ -1270,6 +1270,24 @@
       font-size: 0.85rem;
       line-height: 1.42;
       color: var(--text-main);
+      overflow-wrap: anywhere;
+    }
+    .chat-link {
+      color: #ffd86b;
+      text-decoration: underline;
+      text-decoration-color: rgba(255, 216, 107, 0.65);
+      text-underline-offset: 2px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      border-radius: 3px;
+      transition: color 0.14s ease, background 0.14s ease, text-decoration-color 0.14s ease;
+    }
+    .chat-link:hover,
+    .chat-link:focus-visible {
+      color: #fff2b2;
+      background: rgba(255, 216, 107, 0.14);
+      text-decoration-color: #fff2b2;
+      outline: none;
     }
     .chat-quick-row {
       display: flex;
@@ -2534,11 +2552,85 @@
 
         const textEl = document.createElement('p');
         textEl.className = 'chat-msg-text';
-        textEl.textContent = String(msg.text || '');
+        appendChatTextWithLinks(textEl, msg.text);
 
         item.appendChild(meta);
         item.appendChild(textEl);
         return item;
+      }
+
+      const CHAT_URL_PATTERN = /https?:\/\/[^\s<>"'`\u3000\u3001\u3002\u300C-\u3011\u3014-\u3015\uFF01\uFF08\uFF09\uFF0C\uFF0E\uFF1A\uFF1B\uFF1F]+/gi;
+
+      function splitTrailingUrlPunctuation(raw) {
+        let url = raw;
+        let trailing = '';
+        while (url.length > 0) {
+          const ch = url[url.length - 1];
+          if (/[.,!?:;]/.test(ch)) {
+            trailing = ch + trailing;
+            url = url.slice(0, -1);
+            continue;
+          }
+          if (ch === ')' || ch === ']') {
+            const openCh = ch === ')' ? '(' : '[';
+            const openCount = url.split(openCh).length - 1;
+            const closeCount = url.split(ch).length - 1;
+            if (closeCount > openCount) {
+              trailing = ch + trailing;
+              url = url.slice(0, -1);
+              continue;
+            }
+          }
+          break;
+        }
+        return { url, trailing };
+      }
+
+      function toSafeHttpUrl(candidate) {
+        try {
+          const parsed = new URL(candidate);
+          if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+          if (!parsed.hostname) return null;
+          if (parsed.username || parsed.password) return null;
+          return parsed.href;
+        } catch {
+          return null;
+        }
+      }
+
+      function appendChatTextWithLinks(container, rawText) {
+        const text = String(rawText || '');
+        CHAT_URL_PATTERN.lastIndex = 0;
+        let cursor = 0;
+        let match;
+        while ((match = CHAT_URL_PATTERN.exec(text)) !== null) {
+          const start = match.index;
+          if (start > cursor) {
+            container.appendChild(document.createTextNode(text.slice(cursor, start)));
+          }
+          const { url, trailing } = splitTrailingUrlPunctuation(match[0]);
+          const prevChar = start > 0 ? text[start - 1] : '';
+          const hasInvalidPrefix = /[A-Za-z0-9_]/.test(prevChar);
+          const safeHref = !hasInvalidPrefix ? toSafeHttpUrl(url) : null;
+          if (safeHref) {
+            const link = document.createElement('a');
+            link.className = 'chat-link';
+            link.href = safeHref;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer nofollow ugc';
+            link.textContent = url;
+            container.appendChild(link);
+          } else {
+            container.appendChild(document.createTextNode(url));
+          }
+          if (trailing) {
+            container.appendChild(document.createTextNode(trailing));
+          }
+          cursor = start + match[0].length;
+        }
+        if (cursor < text.length) {
+          container.appendChild(document.createTextNode(text.slice(cursor)));
+        }
       }
 
       function resetDeleteConfirm(btn, id) {
