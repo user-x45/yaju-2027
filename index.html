@@ -1131,22 +1131,6 @@
     .chat-body[hidden] {
       display: none;
     }
-    .chat-settings {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      background: rgba(14, 10, 7, 0.74);
-      border: 1px solid rgba(245, 184, 46, 0.28);
-      border-radius: 12px;
-      padding: 9px 10px;
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      line-height: 1.48;
-    }
-    .chat-settings[hidden] {
-      display: none;
-    }
-    .chat-settings code,
     .chat-empty code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.73rem;
@@ -1155,11 +1139,6 @@
       color: var(--gold-bright);
       padding: 1px 5px;
       border-radius: 5px;
-    }
-    .chat-settings-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
     }
     .chat-input {
       font-family: var(--font-sans);
@@ -1182,10 +1161,6 @@
     .chat-input:disabled {
       opacity: 0.55;
       cursor: not-allowed;
-    }
-    .chat-url-input {
-      flex: 1;
-      min-width: 190px;
     }
     .chat-messages {
       height: 185px;
@@ -1222,6 +1197,10 @@
       overflow-wrap: anywhere;
       word-break: break-word;
     }
+    .chat-msg.mine {
+      border-left: 3px solid var(--gold-bright);
+      background: rgba(48, 34, 18, 0.76);
+    }
     .chat-msg-meta {
       display: flex;
       align-items: center;
@@ -1253,6 +1232,39 @@
       flex-shrink: 0;
       font-variant-numeric: tabular-nums;
       opacity: 0.72;
+    }
+    .chat-msg-meta-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .chat-delete-btn {
+      font-family: var(--font-sans);
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: #ffb3b3;
+      background: rgba(120, 32, 32, 0.28);
+      border: 1px solid rgba(255, 118, 117, 0.36);
+      border-radius: 6px;
+      padding: 1px 6px;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .chat-delete-btn:hover:not(:disabled) {
+      background: rgba(185, 45, 45, 0.45);
+      border-color: rgba(255, 138, 138, 0.75);
+      color: #ffe2e2;
+    }
+    .chat-delete-btn.confirming {
+      background: rgba(210, 50, 50, 0.85);
+      border-color: #ff9c9c;
+      color: #ffffff;
+    }
+    .chat-delete-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
     .chat-msg-text {
       font-size: 0.85rem;
@@ -1447,32 +1459,14 @@
               <input type="checkbox" id="chat-danmaku-sync" checked />
               <span>弾幕連動</span>
             </label>
-            <button class="mini-btn" id="chat-settings-btn" type="button" aria-expanded="false">接続設定</button>
             <button class="mini-btn" id="chat-collapse-btn" type="button" aria-expanded="true">折りたたむ</button>
           </div>
         </div>
 
         <div class="chat-body" id="chat-body">
-          <div class="chat-settings" id="chat-settings" hidden>
-            <p>Cloudflare Workers のURL（<code>https://...workers.dev</code>）を入力すると接続できます。常時接続するには <code>index.html</code> 内の <code>YAJU_CHAT_CONFIG.workerUrl</code> に設定してください。</p>
-            <div class="chat-settings-row">
-              <input
-                type="url"
-                class="chat-input chat-url-input"
-                id="chat-url-input"
-                placeholder="https://yaju-chat-worker.example.workers.dev"
-                autocomplete="off"
-                spellcheck="false"
-                aria-label="WorkersチャットサーバーURL"
-              />
-              <button class="mini-btn" id="chat-url-save-btn" type="button">接続</button>
-              <button class="mini-btn" id="chat-url-reset-btn" type="button">リセット</button>
-            </div>
-          </div>
-
           <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-relevant="additions">
             <div class="chat-empty" id="chat-empty">
-              <span id="chat-empty-text">チャットサーバーURLが未設定です。</span>
+              <span id="chat-empty-text">チャット履歴を読み込み中…</span>
             </div>
           </div>
 
@@ -1499,7 +1493,7 @@
           </form>
 
           <div class="chat-footer">
-            <span class="chat-feedback" id="chat-feedback" aria-live="polite">Workers URL を設定するとリアルタイムで交流できます</span>
+            <span class="chat-feedback" id="chat-feedback" aria-live="polite">チャットサーバーに接続しています…</span>
             <span class="chat-char-count" id="chat-char-count">0 / 200</span>
           </div>
         </div>
@@ -2188,13 +2182,8 @@
       const chatStatusText = document.getElementById('chat-status-text');
       const chatOnlinePill = document.getElementById('chat-online-pill');
       const chatDanmakuSync = document.getElementById('chat-danmaku-sync');
-      const chatSettingsBtn = document.getElementById('chat-settings-btn');
       const chatCollapseBtn = document.getElementById('chat-collapse-btn');
       const chatBody = document.getElementById('chat-body');
-      const chatSettings = document.getElementById('chat-settings');
-      const chatUrlInput = document.getElementById('chat-url-input');
-      const chatUrlSaveBtn = document.getElementById('chat-url-save-btn');
-      const chatUrlResetBtn = document.getElementById('chat-url-reset-btn');
       const chatMessagesEl = document.getElementById('chat-messages');
       const chatQuickRow = document.getElementById('chat-quick-row');
       const chatForm = document.getElementById('chat-form');
@@ -2205,11 +2194,13 @@
       const chatCharCountEl = document.getElementById('chat-char-count');
 
       const CHAT_STORAGE_KEYS = {
-        workerUrl: 'yaju_chat_worker_url_v1',
         name: 'yaju_chat_name_v1',
         clientId: 'yaju_chat_client_id_v1',
+        deleteToken: 'yaju_chat_delete_token_v1',
+        ownIds: 'yaju_chat_own_ids_v1',
         danmakuSync: 'yaju_chat_danmaku_sync_v1',
       };
+      const MAX_OWN_IDS = 200;
       const CHAT_QUICK_PHRASES = [
         'やりますねぇ！',
         'いい世、来いよ！',
@@ -2258,6 +2249,62 @@
         const cid = `yc_${raw}`.slice(0, 40);
         writeStorage(CHAT_STORAGE_KEYS.clientId, cid);
         return cid;
+      }
+
+      function getOrCreateChatDeleteToken() {
+        const existing = readStorage(CHAT_STORAGE_KEYS.deleteToken, '');
+        if (/^[A-Za-z0-9_-]{32,128}$/.test(existing)) return existing;
+        if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') {
+          return '';
+        }
+        const bytes = new Uint8Array(32);
+        window.crypto.getRandomValues(bytes);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 1) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        const token = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        writeStorage(CHAT_STORAGE_KEYS.deleteToken, token);
+        return token;
+      }
+
+      function loadOwnMessageIds(workerUrl) {
+        const raw = readStorage(CHAT_STORAGE_KEYS.ownIds, '');
+        if (!raw || !workerUrl) return new Set();
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            return new Set();
+          }
+          const list = Array.isArray(parsed[workerUrl]) ? parsed[workerUrl] : [];
+          return new Set(
+            list.map((v) => Number(v)).filter((n) => Number.isSafeInteger(n) && n >= 1)
+          );
+        } catch {
+          return new Set();
+        }
+      }
+
+      function saveOwnMessageIds(workerUrl, idSet) {
+        if (!workerUrl) return;
+        let store = {};
+        const raw = readStorage(CHAT_STORAGE_KEYS.ownIds, '');
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+              store = parsed;
+            }
+          } catch {
+            store = {};
+          }
+        }
+        const sorted = Array.from(idSet)
+          .filter((n) => Number.isSafeInteger(n) && n >= 1)
+          .sort((a, b) => a - b)
+          .slice(-MAX_OWN_IDS);
+        store[workerUrl] = sorted;
+        writeStorage(CHAT_STORAGE_KEYS.ownIds, JSON.stringify(store));
       }
 
       function normalizeWorkerUrl(rawUrl) {
@@ -2316,6 +2363,8 @@
       const chatState = {
         workerUrl: '',
         clientId: getOrCreateChatClientId(),
+        deleteToken: getOrCreateChatDeleteToken(),
+        ownIds: new Set(),
         ws: null,
         wsConnected: false,
         httpConnected: false,
@@ -2326,6 +2375,9 @@
         seenIds: new Set(),
         messages: [],
         latestId: 0,
+        deletedSeq: 0,
+        deletingIds: new Set(),
+        confirmTimers: new Map(),
         sending: false,
         cooldownTimer: null,
         cooldownUntil: 0,
@@ -2413,18 +2465,8 @@
           code.textContent = 'YAJU_CHAT_CONFIG.workerUrl';
           hint.appendChild(code);
           hint.appendChild(document.createTextNode(' に Workers URL を設定すると自動接続します。'));
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'mini-btn';
-          btn.textContent = '今すぐURLを入力して試す';
-          btn.addEventListener('click', () => {
-            chatSettings.hidden = false;
-            chatSettingsBtn.setAttribute('aria-expanded', 'true');
-            chatUrlInput.focus();
-          });
           box.appendChild(msg);
           box.appendChild(hint);
-          box.appendChild(btn);
         } else if (kind === 'empty') {
           const msg = document.createElement('span');
           msg.textContent = 'まだメッセージがありません。最初の一言を送ってみよう！';
@@ -2448,8 +2490,13 @@
       }
 
       function createChatMessageElement(msg) {
+        const id = Number(msg.id);
+        const isMine = Boolean(chatState.deleteToken && chatState.ownIds.has(id));
         const item = document.createElement('article');
-        item.className = 'chat-msg';
+        item.className = isMine ? 'chat-msg mine' : 'chat-msg';
+        if (Number.isFinite(id)) {
+          item.dataset.msgId = String(id);
+        }
 
         const meta = document.createElement('div');
         meta.className = 'chat-msg-meta';
@@ -2473,8 +2520,15 @@
         timeEl.className = 'chat-msg-time';
         timeEl.textContent = formatChatTime(msg.createdAt || Date.now());
 
+        const metaRight = document.createElement('span');
+        metaRight.className = 'chat-msg-meta-right';
+        metaRight.appendChild(timeEl);
+        if (isMine && Number.isSafeInteger(id) && id >= 1) {
+          metaRight.appendChild(createDeleteButton(id));
+        }
+
         meta.appendChild(author);
-        meta.appendChild(timeEl);
+        meta.appendChild(metaRight);
 
         const textEl = document.createElement('p');
         textEl.className = 'chat-msg-text';
@@ -2483,6 +2537,154 @@
         item.appendChild(meta);
         item.appendChild(textEl);
         return item;
+      }
+
+      function resetDeleteConfirm(btn, id) {
+        const timer = chatState.confirmTimers.get(id);
+        if (timer) {
+          clearTimeout(timer);
+          chatState.confirmTimers.delete(id);
+        }
+        if (btn) {
+          btn.classList.remove('confirming');
+          btn.dataset.confirm = '0';
+          btn.textContent = '削除';
+          btn.setAttribute('aria-label', 'このメッセージを削除');
+        }
+      }
+
+      function createDeleteButton(id) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chat-delete-btn';
+        btn.dataset.confirm = '0';
+        btn.textContent = '削除';
+        btn.setAttribute('aria-label', 'このメッセージを削除');
+        btn.addEventListener('click', () => {
+          if (chatState.deletingIds.has(id)) return;
+          if (btn.dataset.confirm !== '1') {
+            btn.dataset.confirm = '1';
+            btn.classList.add('confirming');
+            btn.textContent = '本当に削除？';
+            btn.setAttribute('aria-label', 'もう一度押すとメッセージを削除します');
+            const oldTimer = chatState.confirmTimers.get(id);
+            if (oldTimer) clearTimeout(oldTimer);
+            const timer = setTimeout(() => resetDeleteConfirm(btn, id), 4000);
+            chatState.confirmTimers.set(id, timer);
+            return;
+          }
+          resetDeleteConfirm(btn, id);
+          deleteChatMessage(id, btn);
+        });
+        return btn;
+      }
+
+      function markMessageAsMine(rawId) {
+        const id = Number(rawId);
+        if (!chatState.deleteToken || !Number.isSafeInteger(id) || id < 1) return;
+        chatState.ownIds.add(id);
+        saveOwnMessageIds(chatState.workerUrl, chatState.ownIds);
+        const article = chatMessagesEl.querySelector(`article[data-msg-id="${id}"]`);
+        if (article) {
+          article.classList.add('mine');
+          const metaRight = article.querySelector('.chat-msg-meta-right');
+          if (metaRight && !metaRight.querySelector('.chat-delete-btn')) {
+            metaRight.appendChild(createDeleteButton(id));
+          }
+        }
+      }
+
+      function removeChatMessages(ids) {
+        if (!Array.isArray(ids) || ids.length === 0) return;
+        let changed = false;
+        let ownChanged = false;
+        const idSet = new Set(ids.map((v) => Number(v)).filter((n) => Number.isSafeInteger(n) && n >= 1));
+        if (idSet.size === 0) return;
+
+        for (const id of idSet) {
+          const timer = chatState.confirmTimers.get(id);
+          if (timer) {
+            clearTimeout(timer);
+            chatState.confirmTimers.delete(id);
+          }
+          const el = chatMessagesEl.querySelector(`article[data-msg-id="${id}"]`);
+          if (el) {
+            el.remove();
+            changed = true;
+          }
+          if (chatState.seenIds.delete(id)) {
+            changed = true;
+          }
+          if (chatState.ownIds.delete(id)) {
+            ownChanged = true;
+          }
+        }
+
+        if (ownChanged) {
+          saveOwnMessageIds(chatState.workerUrl, chatState.ownIds);
+        }
+
+        const prevLen = chatState.messages.length;
+        chatState.messages = chatState.messages.filter((m) => !idSet.has(Number(m && m.id)));
+        if (chatState.messages.length !== prevLen) changed = true;
+
+        if (changed && chatState.messages.length === 0) {
+          renderChatEmptyState('empty');
+        }
+      }
+
+      async function deleteChatMessage(id, btn) {
+        if (!chatState.workerUrl || !chatState.deleteToken || chatState.deletingIds.has(id)) return;
+        chatState.deletingIds.add(id);
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = '削除中…';
+        }
+        try {
+          const res = await fetch(`${chatState.workerUrl}/api/messages/${encodeURIComponent(String(id))}`, {
+            method: 'DELETE',
+            mode: 'cors',
+            headers: {
+              'X-Yaju-Delete-Token': chatState.deleteToken,
+            },
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 404) {
+            removeChatMessages([id]);
+            setChatFeedback('このメッセージはすでに削除されています', '');
+            return;
+          }
+          if (!res.ok || !data.ok) {
+            setChatFeedback(
+              data && data.error ? data.error : `削除に失敗しました (HTTP ${res.status})`,
+              'error'
+            );
+            if (btn) {
+              btn.disabled = false;
+              resetDeleteConfirm(btn, id);
+            }
+            return;
+          }
+          if (typeof data.deletedSeq === 'number' && data.deletedSeq > chatState.deletedSeq) {
+            chatState.deletedSeq = data.deletedSeq;
+          }
+          if (typeof data.online === 'number') {
+            setChatOnline(data.online);
+          }
+          removeChatMessages([id]);
+          setChatFeedback('メッセージを削除しました', 'ok');
+        } catch (err) {
+          setChatFeedback(
+            `削除できませんでした: ${err && err.message ? err.message : '通信エラー'}`,
+            'error'
+          );
+          if (btn) {
+            btn.disabled = false;
+            resetDeleteConfirm(btn, id);
+          }
+        } finally {
+          chatState.deletingIds.delete(id);
+        }
       }
 
       function appendChatMessages(incoming, allowDanmaku = false) {
@@ -2558,6 +2760,9 @@
           if (chatState.latestId > 0) {
             url.searchParams.set('after', String(chatState.latestId));
           }
+          if (chatState.latestId > 0 || chatState.deletedSeq > 0) {
+            url.searchParams.set('afterDeleted', String(chatState.deletedSeq));
+          }
           url.searchParams.set('limit', '80');
           const res = await fetch(url.toString(), { method: 'GET', mode: 'cors' });
           if (gen !== chatState.connectionGen) return;
@@ -2577,6 +2782,12 @@
           setChatOnline(data.online);
           const isInitial = chatState.messages.length === 0;
           appendChatMessages(data.messages, !isInitial);
+          if (Array.isArray(data.deletedIds) && data.deletedIds.length > 0) {
+            removeChatMessages(data.deletedIds);
+          }
+          if (typeof data.deletedSeq === 'number' && data.deletedSeq > chatState.deletedSeq) {
+            chatState.deletedSeq = data.deletedSeq;
+          }
           if (typeof data.latestId === 'number' && data.latestId > chatState.latestId) {
             chatState.latestId = data.latestId;
           }
@@ -2674,6 +2885,9 @@
             setChatOnline(data.online);
           }
           if (data.type === 'init') {
+            if (typeof data.deletedSeq === 'number' && data.deletedSeq > chatState.deletedSeq) {
+              chatState.deletedSeq = data.deletedSeq;
+            }
             appendChatMessages(data.messages, false);
             if (typeof data.latestId === 'number' && data.latestId > chatState.latestId) {
               chatState.latestId = data.latestId;
@@ -2681,6 +2895,11 @@
             chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
           } else if (data.type === 'message' && data.message) {
             appendChatMessages([data.message], true);
+          } else if (data.type === 'delete' && data.id !== undefined) {
+            if (typeof data.deletedSeq === 'number' && data.deletedSeq > chatState.deletedSeq) {
+              chatState.deletedSeq = data.deletedSeq;
+            }
+            removeChatMessages([data.id]);
           } else if (data.type === 'error') {
             setChatFeedback(String(data.message || '送信に失敗しました。'), 'error');
             if (data.retryAfterSec) {
@@ -2720,9 +2939,16 @@
         }
 
         chatState.workerUrl = norm.url;
+        chatState.ownIds = loadOwnMessageIds(chatState.workerUrl);
+        for (const timer of chatState.confirmTimers.values()) {
+          clearTimeout(timer);
+        }
+        chatState.confirmTimers.clear();
+        chatState.deletingIds.clear();
         chatState.seenIds.clear();
         chatState.messages = [];
         chatState.latestId = 0;
+        chatState.deletedSeq = 0;
         chatState.reconnectAttempt = 0;
         updateChatControlsEnabled();
 
@@ -2768,15 +2994,19 @@
         updateChatControlsEnabled();
         try {
           const sentText = chatTextInput.value;
+          const bodyPayload = {
+            name,
+            text,
+            clientId: chatState.clientId,
+          };
+          if (chatState.deleteToken) {
+            bodyPayload.deleteToken = chatState.deleteToken;
+          }
           const res = await fetch(`${chatState.workerUrl}/api/messages`, {
             method: 'POST',
             mode: 'cors',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              name,
-              text,
-              clientId: chatState.clientId,
-            }),
+            body: JSON.stringify(bodyPayload),
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok || !data.ok) {
@@ -2792,6 +3022,9 @@
           updateChatCharCount();
           if (typeof data.online === 'number') {
             setChatOnline(data.online);
+          }
+          if (data.message && data.message.id !== undefined) {
+            markMessageAsMine(data.message.id);
           }
           appendChatMessages([data.message], true);
           setChatFeedback('送信しました', 'ok');
@@ -2827,39 +3060,11 @@
         });
       }
 
-      chatSettingsBtn.addEventListener('click', () => {
-        const open = chatSettings.hidden;
-        chatSettings.hidden = !open;
-        chatSettingsBtn.setAttribute('aria-expanded', String(open));
-        if (open) chatUrlInput.focus();
-      });
-
       chatCollapseBtn.addEventListener('click', () => {
         const open = chatBody.hidden;
         chatBody.hidden = !open;
         chatCollapseBtn.textContent = open ? '折りたたむ' : '開く';
         chatCollapseBtn.setAttribute('aria-expanded', String(open));
-      });
-
-      chatUrlSaveBtn.addEventListener('click', () => {
-        const raw = chatUrlInput.value.trim();
-        const norm = normalizeWorkerUrl(raw);
-        if (!norm.ok) {
-          setChatFeedback(norm.error, 'error');
-          return;
-        }
-        writeStorage(CHAT_STORAGE_KEYS.workerUrl, norm.url);
-        chatUrlInput.value = norm.url;
-        chatSettings.hidden = true;
-        chatSettingsBtn.setAttribute('aria-expanded', 'false');
-        connectChat(norm.url);
-      });
-
-      chatUrlResetBtn.addEventListener('click', () => {
-        writeStorage(CHAT_STORAGE_KEYS.workerUrl, '');
-        const fallbackUrl = (YAJU_CHAT_CONFIG.workerUrl || '').trim();
-        chatUrlInput.value = fallbackUrl;
-        connectChat(fallbackUrl);
       });
 
       chatForm.addEventListener('submit', sendChatMessage);
@@ -2884,9 +3089,7 @@
       renderChatQuickPhrases();
       updateChatCharCount();
 
-      const savedWorkerUrl = readStorage(CHAT_STORAGE_KEYS.workerUrl, '');
-      const initialWorkerUrl = savedWorkerUrl || (YAJU_CHAT_CONFIG.workerUrl || '').trim();
-      chatUrlInput.value = initialWorkerUrl;
+      const initialWorkerUrl = (YAJU_CHAT_CONFIG.workerUrl || '').trim();
       connectChat(initialWorkerUrl);
     })();
   </script>
